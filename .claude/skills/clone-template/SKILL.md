@@ -59,7 +59,7 @@ Validate before running:
      AsyncNotifier or FutureProvider, depending on intent).
    - A matching DTO + repo stub in `lib/data/` and a use-case stub in
      `lib/domain/use_cases/` if the feature has a clear data dependency.
-   - Add `<FeaturePage>.route()` to `lib/ui/router/app_routes.dart`.
+   - Add `<FeaturePage>.route()` to `lib/ui/shared/router/app_routes.dart`.
    - Make the FAB on `HomePage` navigate to the new feature (or delete the
      env-switcher entry-point if the user prefers).
 5. **Report.** Tell the user the new path, how to run the app, and what to

@@ -21,7 +21,7 @@ Future<void> main() async {
 
   final selectedName = await inject<IPreferenceService>().readString(selectedEnvKey) ?? AppEnv.fallbackName;
   final envName = AppEnv.knownNames.contains(selectedName) ? selectedName : AppEnv.fallbackName;
-  final raw = await rootBundle.loadString('env/$envName.json');
+  final raw = await rootBundle.loadString('assets/env/$envName.json');
   final env = AppEnv.fromJson(envName, jsonDecode(raw) as Map<String, Object?>);
   injector.registerSingleton<AppEnv>(env);
 

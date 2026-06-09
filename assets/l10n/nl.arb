@@ -1,0 +1,13 @@
+{
+  "@@locale": "nl",
+
+  "appTitle": "Flutter Sjabloon",
+  "helloUser": "Hallo, {name}",
+
+  "envSwitcherTitle": "Omgeving",
+  "envSwitcherActive": "Actief: {env}",
+  "envSwitcherHint": "Herstart om een nieuwe selectie toe te passen.",
+  "envSwitcherRestartTitle": "Herstart vereist",
+  "envSwitcherRestartBody": "Geselecteerde omgeving gewijzigd naar \"{env}\". Sluit en open de app om toe te passen.",
+  "commonOk": "OK"
+}

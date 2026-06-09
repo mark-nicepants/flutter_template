@@ -45,7 +45,10 @@ app.*.map.json
 /android/app/release
 
 # Per-developer env override (not committed)
-env/local.json
+assets/env/local.json
 
 # FVM Version Cache
 .fvm/
+
+# Generated l10n files
+lib/ui/shared/l10n/generated

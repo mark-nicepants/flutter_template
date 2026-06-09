@@ -1,6 +1,7 @@
 import 'package:app/ui/features/dev/env_switcher_page.dart';
 import 'package:app/ui/features/home/home_notifier.dart';
 import 'package:app/ui/shared/error_messages.dart';
+import 'package:app/ui/shared/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -19,13 +20,13 @@ class HomePage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Flutter Template')),
+      appBar: AppBar(title: Text(L10n.translate.appTitle)),
       body: Center(
         child: user.when(
           data: (u) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Hello, ${u.name}', style: Theme.of(context).textTheme.headlineSmall),
+              Text(L10n.translate.helloUser(u.name), style: Theme.of(context).textTheme.headlineSmall),
               if (u.email != null) ...[const SizedBox(height: 8), Text(u.email!)],
             ],
           ),
@@ -35,7 +36,7 @@ class HomePage extends HookConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => EnvSwitcherPage.go(context),
-        tooltip: 'Environment',
+        tooltip: L10n.translate.envSwitcherTitle,
         child: const Icon(Icons.settings),
       ),
     );

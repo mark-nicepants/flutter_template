@@ -9,7 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   cupertino_icons: ^1.0.8
+  intl: any
 
   # State / DI / routing
   flutter_riverpod: ^3.3.1
@@ -35,7 +38,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
-    - env/dev.json
-    - env/staging.json
-    - env/prod.json
+    - assets/env/dev.json
+    - assets/env/staging.json
+    - assets/env/prod.json

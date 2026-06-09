@@ -45,7 +45,9 @@ that won't be exercised.
 - **Strongly typed everywhere.** No `dynamic`. No `double`. Inference is used where it
   doesn't obscure types.
 - **Minimal codegen.** No Freezed, no json_serializable, no go_router_builder, no mockito.
-  Equatable + manual `copyWith` + manual JSON + mocktail.
+  Equatable + manual `copyWith` + manual JSON + mocktail. The one exception is
+  Flutter's built-in `gen-l10n` for localization — the manual alternative is too
+  verbose for what it buys.
 - **Primary constructors** (Dart's recent feature) used wherever possible:
   `class User(final String id, final String name) extends Equatable { ... }`.
 - **Immutable by default.** Every entity, DTO, and notifier state class is immutable.
@@ -78,61 +80,74 @@ Lefthook enforces the import direction. See
 ```
 lib/
   main.dart
-  app.dart                      # MaterialApp.router setup
+  app.dart                            # MaterialApp.router + env banner
   shared/
-    inject.dart                 # T inject<T>() helper
-    log.dart                    # global `log` accessor
-  data/
+    inject.dart                       # inject<T>() + injector
+    log.dart                          # global `log` accessor
     config/
-      app_env.dart              # value class, registered in GetIt
-      env_loader.dart           # reads env/<name>.json from assets
+      app_env.dart                    # value class, registered in GetIt
+    contracts/
+      i_logger.dart
+      i_preference_service.dart
+  data/
     di/
-      data_module.dart          # registers dio + repos + services
+      data_module.dart                # registers dio + repos + services
     errors/
-      data_exception.dart       # sealed DataException hierarchy
+      data_exception.dart             # sealed DataException hierarchy
     http/
-      dio_provider.dart         # constructs the single Dio instance
-      data_exception_interceptor.dart
-    models/                     # DTOs
+      dio_provider.dart               # constructs the single Dio instance
+      guard_dio.dart                  # try/catch → DataException helper
+      http_logging_interceptor.dart
+    models/                           # DTOs
       user_dto.dart
     repositories/
-      user_repository.dart      # concrete; no abstract interface
-    services/                   # platform-package wrappers
+      user_repository.dart            # concrete; no abstract interface
+    services/                         # platform-package wrappers
       preference_service.dart
-      i_preference_service.dart
       in_memory_preference_service.dart
       logger_service.dart
-      i_logger.dart
+      noop_logger.dart
   domain/
-    entities/                   # immutable, Equatable
+    entities/                         # immutable, Equatable
       user.dart
-    converters/                 # extension methods: DTO → entity
+    converters/                       # extension methods: DTO → entity
       user_converter.dart
     errors/
-      domain_exception.dart     # sealed DomainException hierarchy
+      domain_exception.dart           # sealed DomainException hierarchy
     use_cases/
-      use_case.dart             # abstract UseCase<R> / StreamUseCase<R>
+      use_case.dart                   # abstract UseCase<R> / StreamUseCase<R>
       get_current_user.dart
   ui/
-    router/
-      app_router.dart           # GoRouter provider + redirect logic
-      app_routes.dart           # composes per-page .route() calls
     shared/
-      widgets/                  # cross-feature widgets
-      state/                    # cross-feature Riverpod providers
+      l10n/
+        l10n.dart                     # static L10n façade
+        generated/                    # gen-l10n output (gitignored)
+      router/
+        app_router.dart               # GoRouter provider + redirect logic
+        app_routes.dart               # composes per-page .route() calls
+      state/                          # cross-feature Riverpod providers
+        app_env_provider.dart
       theme/
-      error_messages.dart       # global error → user-readable string helper
-    hooks/                      # custom flutter_hooks helpers (rare)
+        app_theme.dart
+      widgets/                        # cross-feature widgets
+      error_messages.dart             # exception → user-readable helper
+    hooks/                            # custom flutter_hooks helpers (rare)
     features/
       home/
         home_page.dart
+        home_notifier.dart
       dev/
-        env_switcher_page.dart  # only reachable from non-prod entry
-env/
-  dev.json
-  staging.json
-  prod.json
-  local.json                    # gitignored
+        env_switcher_page.dart
+        env_switcher_notifier.dart
+assets/
+  env/
+    dev.json
+    staging.json
+    prod.json
+    local.json                        # gitignored
+  l10n/
+    en.arb                            # template
+    nl.arb
 test/
   data/repositories/
   domain/use_cases/
@@ -145,8 +160,11 @@ tool/
   clone_template.dart
 .claude/
   skills/
-    clone-template/SKILL.md     # LLM-driven scaffolding from this template
+    clone-template/SKILL.md           # LLM-driven scaffolding
+l10n.yaml
 lefthook.yml
+Makefile
+.fvmrc                                # Flutter SDK pin (3.44.1)
 ```
 
 State that belongs to a single feature lives in that feature's folder (e.g.
@@ -558,10 +576,10 @@ new exception types are introduced.
 ### Files
 
 ```
-env/dev.json
-env/staging.json
-env/prod.json
-env/local.json     # gitignored, optional per-developer override
+assets/env/dev.json
+assets/env/staging.json
+assets/env/prod.json
+assets/env/local.json     # gitignored, optional per-developer override
 ```
 
 Each file is a JSON object with the keys required by `AppEnv.fromJson`. Files
@@ -577,6 +595,8 @@ are declared as Flutter assets in `pubspec.yaml`.
 - The switcher route is registered at `/dev/env` but the UI entry point is
   only rendered when `env.name != 'prod'`. The route remains deep-linkable in
   prod for QA.
+- A coloured corner banner is rendered in non-prod builds (see
+  [Environment banner](#environment-banner)).
 
 ### `AppEnv`
 
@@ -616,6 +636,47 @@ remote feature-flag service) is an explicit extension point — add a
   helpers are the public navigation API.
 - Bottom nav / tab persistence: use `StatefulShellRoute.indexedStack` in
   `app_routes.dart` when needed. The template ships no shell route by default.
+
+---
+
+## Localization (l10n)
+
+- Flutter's built-in `gen-l10n` is the source of generated `AppLocalizations`.
+  Triggered automatically by `flutter pub get` (because `generate: true` is set
+  in `pubspec.yaml`).
+- `l10n.yaml` config: ARB files in `assets/l10n/`, generated Dart in
+  `lib/ui/shared/l10n/generated/`, non-nullable `of()`.
+- Default/template locale is `en` (`en.arb`). Additional locales sit
+  alongside (`nl.arb`, etc).
+- Access from widgets via the static façade in `lib/ui/shared/l10n/l10n.dart`:
+
+  ```dart
+  Text(L10n.translate.helloUser(user.name))
+  ```
+
+- `L10n.init(context)` is called once from `App.onGenerateTitle` — which always
+  runs with a localised context, and re-runs on locale change. After that the
+  static `L10n.translate`, `L10n.currentLocale`, and `L10n.loadLocale(...)`
+  are available everywhere without passing `BuildContext`.
+- `MaterialApp.router` is configured with `L10n.localizationsDelegates` and
+  `L10n.supportedLocales`.
+- Generated files under `lib/ui/shared/l10n/generated/` are **gitignored** and
+  regenerated by `flutter pub get` (or `fvm flutter gen-l10n`). The analyzer
+  also excludes them.
+- l10n lives under `lib/ui/shared/` because the wrapper takes a `BuildContext`.
+  If domain ever needs localized strings (e.g. for error messages crossing the
+  wire), promote the strings/wrapper to `lib/shared/`.
+
+---
+
+## Environment banner
+
+Non-prod builds render a corner ribbon with the current env name (`dev`,
+`staging`, `local`) via Flutter's `Banner` widget, wired through the
+`MaterialApp.router` `builder` callback in `lib/app.dart`. Prod renders no
+banner. The default Flutter "DEBUG" banner is disabled
+(`debugShowCheckedModeBanner: false`) so the env banner is the only ribbon
+ever visible.
 
 ---
 

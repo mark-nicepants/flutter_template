@@ -1,5 +1,6 @@
 import 'package:app/ui/features/home/home_notifier.dart';
 import 'package:app/ui/features/home/home_page.dart';
+import 'package:app/ui/shared/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -15,7 +16,17 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [currentUserProvider.overrideWith((ref) async => user(name: 'Alice'))],
-        child: const MaterialApp(home: HomePage()),
+        child: MaterialApp(
+          localizationsDelegates: L10n.localizationsDelegates,
+          supportedLocales: L10n.supportedLocales,
+          locale: const Locale('en'),
+          home: Builder(
+            builder: (context) {
+              L10n.init(context);
+              return const HomePage();
+            },
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();

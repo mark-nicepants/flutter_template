@@ -1,5 +1,6 @@
 import 'package:app/shared/config/app_env.dart';
 import 'package:app/ui/features/dev/env_switcher_notifier.dart';
+import 'package:app/ui/shared/l10n/l10n.dart';
 import 'package:app/ui/shared/state/app_env_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -21,14 +22,14 @@ class EnvSwitcherPage extends HookConsumerWidget {
     final active = ref.watch(appEnvProvider).name;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Environment')),
+      appBar: AppBar(title: Text(L10n.translate.envSwitcherTitle)),
       body: selected.when(
         data: (selectedName) => ListView(
           children: [
             ListTile(
               dense: true,
-              title: Text('Active: $active'),
-              subtitle: const Text('Restart to apply a new selection.'),
+              title: Text(L10n.translate.envSwitcherActive(active)),
+              subtitle: Text(L10n.translate.envSwitcherHint),
             ),
             const Divider(),
             for (final n in AppEnv.knownNames)
@@ -54,9 +55,9 @@ class EnvSwitcherPage extends HookConsumerWidget {
     return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Restart required'),
-        content: Text('Selected environment changed to "$name". Close and reopen the app to apply.'),
-        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('OK'))],
+        title: Text(L10n.translate.envSwitcherRestartTitle),
+        content: Text(L10n.translate.envSwitcherRestartBody(name)),
+        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(L10n.translate.commonOk))],
       ),
     );
   }

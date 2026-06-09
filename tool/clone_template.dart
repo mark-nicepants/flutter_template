@@ -122,7 +122,7 @@ const _excludedDirs = {
   '.flutter-plugins-dependencies',
   'coverage',
 };
-const _excludedFiles = {'env/local.json'};
+const _excludedFiles = {'assets/env/local.json'};
 
 Future<void> _copyTree(Directory src, Directory dest) async {
   await for (final entity in src.list(recursive: false, followLinks: false)) {
@@ -148,7 +148,7 @@ Future<void> _copyTreeInto(Directory from, Directory to) async {
       sub.createSync(recursive: true);
       await _copyTreeInto(entity, sub);
     } else if (entity is File) {
-      // Match relative-to-source-root excludes (e.g. "env/local.json").
+      // Match relative-to-source-root excludes (e.g. "assets/env/local.json").
       final rel = entity.path.replaceAll(r'\', '/');
       final excluded = _excludedFiles.any((f) => rel.endsWith('/$f'));
       if (excluded) continue;
@@ -232,7 +232,7 @@ Future<void> _resetEnvFiles(Directory dest) async {
     'prod.json': '{\n  "apiBaseUrl": "https://api.example.com",\n  "enableLogging": false\n}\n',
   };
   for (final entry in placeholder.entries) {
-    final f = File('${dest.path}/env/${entry.key}');
+    final f = File('${dest.path}/assets/env/${entry.key}');
     if (f.existsSync()) f.writeAsStringSync(entry.value);
   }
 }
