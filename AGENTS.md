@@ -41,7 +41,7 @@ make run         # uses persisted env or `prod` as fallback
 make analyze       # fvm dart analyze --fatal-infos
 make format        # fvm dart format ... .
 make test          # fvm flutter test --enable-experiment=primary-constructors
-make layers        # fvm dart run tool/check_layer_boundaries.dart
+make layers        # fvm dart run tool/check_architecture_violations.dart
 make check         # all of the above in one go
 ```
 
@@ -63,8 +63,9 @@ high-frequency rules an agent will hit:
   immutable. `Equatable` for equality; manual `copyWith`.
 - **No codegen.** No Freezed, no json_serializable, no go_router_builder, no
   mockito. Manual JSON, manual copyWith, mocktail for tests.
-- **Single DI lookup helper:** `inject<T>()` from `lib/shared/inject.dart`. Never
-  use `GetIt.I` directly outside of bootstrap and the helper itself.
+- **Single DI helper module:** `lib/shared/inject.dart` exports `inject<T>()`
+  (typed lookup) and `injector` (raw GetIt instance, for registration). Never
+  use `GetIt.I` directly — that's only allowed inside `inject.dart` itself.
 - **Logging:** `log.info(…)` / `log.error(…)` via the global in
   `lib/shared/log.dart`. Do not call `inject<ILogger>()` directly.
 - **Single quotes**, trailing commas in multi-line arg lists, prefer `const`.
@@ -78,7 +79,7 @@ data   → may import shared only
 shared → may import nothing inside lib/
 ```
 
-Violations are caught by `tool/check_layer_boundaries.dart` and block commits.
+Violations are caught by `tool/check_architecture_violations.dart` and block commits.
 Additional rules enforced by the same script:
 
 - `lib/ui/features/**` may not import `package:get_it/**` or use the literal
@@ -153,8 +154,9 @@ Additional rules enforced by the same script:
 - Adding codegen-based packages (Freezed, json_serializable, retrofit, etc.).
   If you reach for one, stop and reconsider the manual approach.
 - Calling `inject<T>()` inside widgets in `lib/ui/features/`.
-- Using `GetIt.I` directly anywhere except `lib/shared/inject.dart` and
-  bootstrap registration functions.
+- Using `GetIt.I` directly anywhere except inside `lib/shared/inject.dart`.
+  For registration use `injector.registerSingleton<T>(...)`; for lookup use
+  `inject<T>()`.
 - Introducing abstract repository interfaces "just for testability" — GetIt
   registration is enough. Interfaces are reserved for services with a real
   second implementation (`IPreferenceService`, `ILogger`).
@@ -172,7 +174,7 @@ Additional rules enforced by the same script:
 5. Riverpod provider/notifier inside the feature folder.
 6. Page(s) with `route()` + add to `app_routes.dart`.
 7. Tests at each layer (`test/data/`, `test/domain/`, `test/ui/`).
-8. Run `dart run tool/check_layer_boundaries.dart`, `flutter analyze`,
+8. Run `dart run tool/check_architecture_violations.dart`, `flutter analyze`,
    `flutter test`.
 
 ## When unsure

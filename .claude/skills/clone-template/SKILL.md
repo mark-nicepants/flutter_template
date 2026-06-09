@@ -50,7 +50,7 @@ Validate before running:
    If `--no-git` or `--no-pub-get` is desired, pass them through.
 3. **Verify the result.** Inside `<dest>`:
    - `flutter pub get` already ran (unless skipped).
-   - `dart run tool/check_layer_boundaries.dart` passes.
+   - `dart run tool/check_architecture_violations.dart` passes.
    - `dart analyze` passes.
 4. **Scaffold the first feature** (if the user named one). Create:
    - `lib/ui/features/<feature>/<feature>_page.dart` (HookConsumerWidget,

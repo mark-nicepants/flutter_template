@@ -1,8 +1,8 @@
-import 'package:flutter_template/data/repositories/user_repository.dart';
-import 'package:flutter_template/domain/converters/user_converter.dart';
-import 'package:flutter_template/domain/entities/user.dart';
-import 'package:flutter_template/domain/use_cases/use_case.dart';
-import 'package:flutter_template/shared/inject.dart';
+import 'package:app/data/repositories/user_repository.dart';
+import 'package:app/domain/converters/user_converter.dart';
+import 'package:app/domain/entities/user.dart';
+import 'package:app/domain/use_cases/use_case.dart';
+import 'package:app/shared/inject.dart';
 
 class GetCurrentUser implements UseCase<User> {
   UserRepository get _repo => inject();

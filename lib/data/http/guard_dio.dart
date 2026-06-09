@@ -1,5 +1,5 @@
+import 'package:app/data/errors/data_exception.dart';
 import 'package:dio/dio.dart' as dio;
-import 'package:flutter_template/data/errors/data_exception.dart';
 
 /// Wraps a dio call and translates any low-level failure into a sealed
 /// [DataException] subtype. Repositories should funnel every HTTP call

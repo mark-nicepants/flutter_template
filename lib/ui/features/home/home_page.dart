@@ -1,10 +1,9 @@
+import 'package:app/ui/features/dev/env_switcher_page.dart';
+import 'package:app/ui/features/home/home_notifier.dart';
+import 'package:app/ui/shared/error_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-
-import 'package:flutter_template/ui/features/dev/env_switcher_page.dart';
-import 'package:flutter_template/ui/features/home/home_notifier.dart';
-import 'package:flutter_template/ui/shared/error_messages.dart';
 
 class HomePage extends HookConsumerWidget {
   const HomePage({super.key});
@@ -12,11 +11,7 @@ class HomePage extends HookConsumerWidget {
   static const String path = '/';
   static const String name = 'home';
 
-  static GoRoute route() => GoRoute(
-    path: path,
-    name: name,
-    builder: (context, state) => const HomePage(),
-  );
+  static GoRoute route() => GoRoute(path: path, name: name, builder: (context, state) => const HomePage());
 
   static void go(BuildContext context) => context.goNamed(name);
 
@@ -30,14 +25,8 @@ class HomePage extends HookConsumerWidget {
           data: (u) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'Hello, ${u.name}',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              if (u.email != null) ...[
-                const SizedBox(height: 8),
-                Text(u.email!),
-              ],
+              Text('Hello, ${u.name}', style: Theme.of(context).textTheme.headlineSmall),
+              if (u.email != null) ...[const SizedBox(height: 8), Text(u.email!)],
             ],
           ),
           loading: () => const CircularProgressIndicator(),

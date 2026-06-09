@@ -1,4 +1,4 @@
-# flutter_template
+# app — Flutter template
 
 Opinionated Flutter template with a strict 3-layer architecture
 (`data` / `domain` / `ui`), Riverpod state, GetIt DI, go_router routing,
@@ -41,7 +41,7 @@ lib/
   ui/        # widgets, Riverpod providers/notifiers, routing
   shared/    # cross-layer utilities (inject, log, AppEnv, contracts)
 env/         # dev/staging/prod/local JSON env files
-tool/        # check_layer_boundaries.dart, clone_template.dart
+tool/        # check_architecture_violations.dart, clone_template.dart
 ```
 
 ## Environments

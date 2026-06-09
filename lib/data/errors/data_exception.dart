@@ -10,8 +10,7 @@ class TimeoutException extends DataException {
   const TimeoutException();
 }
 
-class HttpException(final int statusCode, final Object? body)
-    extends DataException;
+class HttpException(final int statusCode, final Object? body) extends DataException;
 
 class ParseException(final Object cause) extends DataException;
 

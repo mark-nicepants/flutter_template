@@ -1,5 +1,5 @@
-import 'package:flutter_template/data/repositories/user_repository.dart';
-import 'package:flutter_template/domain/use_cases/get_current_user.dart';
+import 'package:app/data/repositories/user_repository.dart';
+import 'package:app/domain/use_cases/get_current_user.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -19,9 +19,7 @@ void main() {
   tearDown(tearDownTestDi);
 
   test('returns the converted user entity', () async {
-    when(repo.fetchMe).thenAnswer(
-      (_) async => userDto(id: 'abc', fullName: 'Alice', email: 'a@x'),
-    );
+    when(repo.fetchMe).thenAnswer((_) async => userDto(id: 'abc', fullName: 'Alice', email: 'a@x'));
 
     final user = await GetCurrentUser().call();
 

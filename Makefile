@@ -27,7 +27,7 @@ format:
 	$(DART) format $(EXP) --set-exit-if-changed --output=none .
 
 layers:
-	$(DART) run $(EXP) tool/check_layer_boundaries.dart
+	$(DART) run $(EXP) tool/check_architecture_violations.dart
 
 test:
 	$(FLUTTER) test $(EXP)
@@ -39,7 +39,7 @@ build-ios:
 	$(FLUTTER) build ios $(EXP)
 
 build-android:
-	$(FLUTTER) build apk $(EXP)
+	$(FLUTTER) build appbundle $(EXP)
 
 clean:
 	$(FLUTTER) clean

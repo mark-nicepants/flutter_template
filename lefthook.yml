@@ -13,7 +13,7 @@ pre-commit:
     analyze:
       run: fvm dart analyze --fatal-infos
     layers:
-      run: fvm dart run --enable-experiment=primary-constructors tool/check_layer_boundaries.dart
+      run: fvm dart run --enable-experiment=primary-constructors tool/check_architecture_violations.dart
 
 pre-push:
   parallel: true
@@ -23,6 +23,6 @@ pre-push:
     analyze:
       run: fvm dart analyze --fatal-infos
     layers:
-      run: fvm dart run --enable-experiment=primary-constructors tool/check_layer_boundaries.dart
+      run: fvm dart run --enable-experiment=primary-constructors tool/check_architecture_violations.dart
     test:
       run: fvm flutter test --enable-experiment=primary-constructors

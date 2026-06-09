@@ -49,8 +49,10 @@ that won't be exercised.
 - **Primary constructors** (Dart's recent feature) used wherever possible:
   `class User(final String id, final String name) extends Equatable { ... }`.
 - **Immutable by default.** Every entity, DTO, and notifier state class is immutable.
-- **Single helper for DI lookup.** `inject<T>()` is the only way to read from GetIt.
-  Raw `GetIt.I` appears only in `lib/shared/inject.dart` and in bootstrap registration.
+- **Single helper module for DI.** `lib/shared/inject.dart` exposes two symbols:
+  `inject<T>()` for typed lookups and `injector` (the raw `GetIt` instance) for
+  registration. Raw `GetIt.I` appears **only** inside `inject.dart`; every other
+  file — including bootstrap — uses `injector` or `inject<T>()`.
 - **Riverpod owns shared state, hooks own local state.** No overlap.
 - **Test by construction.** Services have interfaces only when there is a real second
   implementation (e.g. in-memory for tests). Repositories do not.
@@ -139,7 +141,7 @@ test/
     di_test_helper.dart
     fixtures.dart
 tool/
-  check_layer_boundaries.dart
+  check_architecture_violations.dart
   clone_template.dart
 .claude/
   skills/
@@ -156,13 +158,21 @@ deliberate refactor, not an automatic one.
 
 ## Dependency injection
 
-GetIt is the only DI container. The lookup helper is the only way to access it:
+GetIt is the only DI container. `lib/shared/inject.dart` is the only file that
+references it directly; everything else goes through the two symbols it exports:
 
 ```dart
 // lib/shared/inject.dart
 import 'package:get_it/get_it.dart';
-T inject<T extends Object>() => GetIt.I<T>();
+
+GetIt get injector => GetIt.I;
+T inject<T extends Object>({String? instanceName}) =>
+    injector<T>(instanceName: instanceName);
 ```
+
+- `injector` — raw GetIt instance. Used by bootstrap / `registerDataModule()`
+  for `registerSingleton`, `registerFactory`, `reset`, etc.
+- `inject<T>()` — typed lookup. Used everywhere else.
 
 **Registered in GetIt:**
 
@@ -183,8 +193,8 @@ T inject<T extends Object>() => GetIt.I<T>();
 notifiers, repos, services, and bootstrap code do. The layer-boundary check
 enforces this; see [Linting](#linting--layer-boundary-enforcement).
 
-Raw `GetIt.I` appears in exactly two places: inside `lib/shared/inject.dart` and
-inside the bootstrap registration functions (`registerDataModule()`, etc.).
+Raw `GetIt.I` appears in **exactly one place**: inside `lib/shared/inject.dart`.
+Bootstrap and `registerDataModule()` use `injector` instead.
 
 ---
 
@@ -670,7 +680,7 @@ Future<void> setupTestDi({
 
 A single Dart script enforces the import direction:
 
-`tool/check_layer_boundaries.dart` expresses the rules as a small `const` list:
+`tool/check_architecture_violations.dart` expresses the rules as a small `const` list:
 
 ```
 (importerGlob, forbiddenImportGlob, reason)
@@ -684,10 +694,15 @@ lib/ui/features/**  inject<                'go through providers/notifiers'
                                            'use log.x() instead of inject<ILogger>'
 ```
 
+It also enforces a **strict GetIt allow-list**: raw `GetIt.I` may appear *only*
+in `lib/shared/inject.dart`. Anywhere else — including bootstrap and module
+registration — must use `injector` (for `registerSingleton` / `reset`) or
+`inject<T>()` (for typed lookup), both re-exported from the same helper.
+
 The script reads each Dart file under `lib/`, scans `import` statements (and
-the source for the `inject<` text rule), and prints violations + exits non-zero
-on failure. It runs in <100ms and is invoked from lefthook on both pre-commit
-and pre-push.
+the source for the `inject<` and `GetIt.I` text rules), and prints violations
++ exits non-zero on failure. It runs in <100ms and is invoked from lefthook on
+both pre-commit and pre-push.
 
 `dart_custom_lint` is **not** used — it is deprecated upstream. The official
 replacement, `analysis_server_plugin`, is documented as a future option if
@@ -729,7 +744,7 @@ pre-commit:
     analyze:
       run: dart analyze --fatal-infos
     layers:
-      run: dart run tool/check_layer_boundaries.dart
+      run: dart run tool/check_architecture_violations.dart
 
 pre-push:
   parallel: true
@@ -739,7 +754,7 @@ pre-push:
     analyze:
       run: dart analyze --fatal-infos
     layers:
-      run: dart run tool/check_layer_boundaries.dart
+      run: dart run tool/check_architecture_violations.dart
     test:
       run: flutter test
 ```
@@ -762,9 +777,10 @@ It:
 
 1. Copies the repo tree to a sibling directory `../my_new_app/`, excluding
    `.git`, `.dart_tool`, `build`, `env/local.json`.
-2. Replaces `flutter_template` → `my_new_app` in `pubspec.yaml`, every Dart
+2. Replaces `app` (the template's package name) → `my_new_app` in `pubspec.yaml`, every Dart
    `import` statement, and the iOS/Android bundle identifiers.
-3. Replaces the Android package path (`dev.mooibroek.template.flutter_template`)
+3. Replaces the Android package path (`dev.mooibroek.template.flutter_template` — kept
+   as the template's native identifier suffix for now)
    → `<org>.<name>` in `MainActivity.kt` and `AndroidManifest.xml`.
 4. Resets `env/*.json` to placeholder values.
 5. `cd` into the new directory, runs `git init`, `flutter pub get`, and an

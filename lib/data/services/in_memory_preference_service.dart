@@ -1,4 +1,4 @@
-import 'package:flutter_template/shared/contracts/i_preference_service.dart';
+import 'package:app/shared/contracts/i_preference_service.dart';
 
 class InMemoryPreferenceService implements IPreferenceService {
   final Map<String, String> _store = {};

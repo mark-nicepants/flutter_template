@@ -14,5 +14,4 @@ class ConflictException extends DomainException {
   const ConflictException();
 }
 
-class ValidationException(final String field, final String message)
-    extends DomainException;
+class ValidationException(final String field, final String message) extends DomainException;

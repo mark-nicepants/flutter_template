@@ -1,6 +1,6 @@
+import 'package:app/ui/features/home/home_notifier.dart';
+import 'package:app/ui/features/home/home_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_template/ui/features/home/home_notifier.dart';
-import 'package:flutter_template/ui/features/home/home_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -14,9 +14,7 @@ void main() {
   testWidgets('renders the loaded user name', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          currentUserProvider.overrideWith((ref) async => user(name: 'Alice')),
-        ],
+        overrides: [currentUserProvider.overrideWith((ref) async => user(name: 'Alice'))],
         child: const MaterialApp(home: HomePage()),
       ),
     );

@@ -1,5 +1,5 @@
-import 'package:flutter_template/data/repositories/user_repository.dart';
-import 'package:flutter_template/shared/inject.dart';
+import 'package:app/data/repositories/user_repository.dart';
+import 'package:app/shared/inject.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/di_test_helper.dart';

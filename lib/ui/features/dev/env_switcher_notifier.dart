@@ -1,7 +1,7 @@
+import 'package:app/shared/config/app_env.dart';
+import 'package:app/shared/contracts/i_preference_service.dart';
+import 'package:app/shared/inject.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_template/shared/config/app_env.dart';
-import 'package:flutter_template/shared/contracts/i_preference_service.dart';
-import 'package:flutter_template/shared/inject.dart';
 
 const String selectedEnvKey = 'app.selected_env';
 
@@ -12,8 +12,7 @@ class EnvSwitcherNotifier extends AsyncNotifier<String> {
   IPreferenceService get _prefs => inject();
 
   @override
-  Future<String> build() async =>
-      (await _prefs.readString(selectedEnvKey)) ?? AppEnv.fallbackName;
+  Future<String> build() async => (await _prefs.readString(selectedEnvKey)) ?? AppEnv.fallbackName;
 
   Future<void> select(String envName) async {
     state = const AsyncLoading();
@@ -24,6 +23,4 @@ class EnvSwitcherNotifier extends AsyncNotifier<String> {
   }
 }
 
-final envSwitcherProvider = AsyncNotifierProvider<EnvSwitcherNotifier, String>(
-  EnvSwitcherNotifier.new,
-);
+final envSwitcherProvider = AsyncNotifierProvider<EnvSwitcherNotifier, String>(EnvSwitcherNotifier.new);

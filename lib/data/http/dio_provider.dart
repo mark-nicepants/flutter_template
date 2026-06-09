@@ -1,6 +1,6 @@
+import 'package:app/data/http/http_logging_interceptor.dart';
+import 'package:app/shared/config/app_env.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_template/shared/config/app_env.dart';
-import 'package:flutter_template/data/http/http_logging_interceptor.dart';
 
 Dio buildDio(AppEnv env) {
   final dio = Dio(

@@ -1,7 +1,7 @@
+import 'package:app/data/http/guard_dio.dart';
+import 'package:app/data/models/user_dto.dart';
+import 'package:app/shared/inject.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_template/data/http/guard_dio.dart';
-import 'package:flutter_template/data/models/user_dto.dart';
-import 'package:flutter_template/shared/inject.dart';
 
 class UserRepository {
   // ignore: unused_element

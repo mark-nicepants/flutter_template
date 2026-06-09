@@ -10,7 +10,7 @@
 //
 // The script:
 //   1. Copies the source tree (skipping .git, .dart_tool, build, env/local.json).
-//   2. Replaces 'flutter_template' → '<name>' in pubspec.yaml + every Dart import.
+//   2. Replaces 'app' (the template's package name) → '<name>' in pubspec.yaml + every Dart import.
 //   3. Updates Android namespace + applicationId + Kotlin package path.
 //   4. Updates iOS PRODUCT_BUNDLE_IDENTIFIER.
 //   5. Resets env/*.json values to a placeholder.
@@ -21,13 +21,7 @@
 import 'dart:io';
 
 class _Args {
-  _Args({
-    required this.name,
-    required this.org,
-    required this.dest,
-    required this.runGit,
-    required this.runPubGet,
-  });
+  _Args({required this.name, required this.org, required this.dest, required this.runGit, required this.runPubGet});
   final String name;
   final String org;
   final Directory dest;
@@ -61,11 +55,7 @@ Future<void> main(List<String> argv) async {
     print('Initialising git');
     await _run('git', ['init'], workingDir: args.dest);
     await _run('git', ['add', '.'], workingDir: args.dest);
-    await _run('git', [
-      'commit',
-      '-m',
-      'chore: scaffold ${args.name} from template',
-    ], workingDir: args.dest);
+    await _run('git', ['commit', '-m', 'chore: scaffold ${args.name} from template'], workingDir: args.dest);
   }
 
   print('\nDone. New project at: ${args.dest.path}');
@@ -113,13 +103,7 @@ _Args _parseArgs(List<String> argv) {
     exit(1);
   }
   final destDir = Directory(dest ?? '../$name');
-  return _Args(
-    name: name,
-    org: org,
-    dest: destDir,
-    runGit: runGit,
-    runPubGet: runPubGet,
-  );
+  return _Args(name: name, org: org, dest: destDir, runGit: runGit, runPubGet: runPubGet);
 }
 
 void _printUsage() {
@@ -178,7 +162,13 @@ Future<void> _renameInFiles(Directory dest, String name, String org) async {
   const iosOldName = 'flutterTemplate';
   final iosNewName = _toLowerCamel(name);
 
+  // The template's Dart package name is `app`. We rename it whole-word only,
+  // so `app/` (path), `app.` (qualifier), `package:app/` (imports) all rewrite,
+  // but tokens that happen to contain "app" (e.g. `application`) are left alone.
+  // Native platform identifiers keep the "flutter_template" suffix for now;
+  // map it explicitly to <name> too.
   final patterns = <(String, String)>[
+    ('package:app/', 'package:$name/'),
     ('flutter_template', name),
     ('$oldOrg.$iosOldName', '$org.$iosNewName'),
     ('$oldOrg.flutter_template', '$org.$name'),
@@ -217,20 +207,12 @@ Future<void> _renameInFiles(Directory dest, String name, String org) async {
   }
 }
 
-Future<void> _renameKotlinPackagePath(
-  Directory dest,
-  String name,
-  String org,
-) async {
-  final oldPath = Directory(
-    '${dest.path}/android/app/src/main/kotlin/dev/mooibroek/template/flutter_template',
-  );
+Future<void> _renameKotlinPackagePath(Directory dest, String name, String org) async {
+  final oldPath = Directory('${dest.path}/android/app/src/main/kotlin/dev/mooibroek/template/flutter_template');
   if (!oldPath.existsSync()) return;
 
   final orgParts = org.split('.');
-  final newPath = Directory(
-    '${dest.path}/android/app/src/main/kotlin/${orgParts.join('/')}/$name',
-  );
+  final newPath = Directory('${dest.path}/android/app/src/main/kotlin/${orgParts.join('/')}/$name');
   newPath.createSync(recursive: true);
 
   for (final f in oldPath.listSync()) {
@@ -240,19 +222,14 @@ Future<void> _renameKotlinPackagePath(
     }
   }
   // Remove the old kotlin package tree.
-  Directory(
-    '${dest.path}/android/app/src/main/kotlin/dev',
-  ).deleteSync(recursive: true);
+  Directory('${dest.path}/android/app/src/main/kotlin/dev').deleteSync(recursive: true);
 }
 
 Future<void> _resetEnvFiles(Directory dest) async {
   const placeholder = {
-    'dev.json':
-        '{\n  "apiBaseUrl": "https://api.dev.example.com",\n  "enableLogging": true\n}\n',
-    'staging.json':
-        '{\n  "apiBaseUrl": "https://api.staging.example.com",\n  "enableLogging": true\n}\n',
-    'prod.json':
-        '{\n  "apiBaseUrl": "https://api.example.com",\n  "enableLogging": false\n}\n',
+    'dev.json': '{\n  "apiBaseUrl": "https://api.dev.example.com",\n  "enableLogging": true\n}\n',
+    'staging.json': '{\n  "apiBaseUrl": "https://api.staging.example.com",\n  "enableLogging": true\n}\n',
+    'prod.json': '{\n  "apiBaseUrl": "https://api.example.com",\n  "enableLogging": false\n}\n',
   };
   for (final entry in placeholder.entries) {
     final f = File('${dest.path}/env/${entry.key}');
@@ -260,11 +237,7 @@ Future<void> _resetEnvFiles(Directory dest) async {
   }
 }
 
-Future<void> _run(
-  String exec,
-  List<String> args, {
-  required Directory workingDir,
-}) async {
+Future<void> _run(String exec, List<String> args, {required Directory workingDir}) async {
   final r = await Process.run(exec, args, workingDirectory: workingDir.path);
   stdout.write(r.stdout);
   stderr.write(r.stderr);
@@ -280,6 +253,5 @@ String _extOf(String path) {
 
 String _toLowerCamel(String snake) {
   final parts = snake.split('_');
-  return parts.first +
-      parts.skip(1).map((p) => p[0].toUpperCase() + p.substring(1)).join();
+  return parts.first + parts.skip(1).map((p) => p[0].toUpperCase() + p.substring(1)).join();
 }

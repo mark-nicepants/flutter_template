@@ -1,4 +1,4 @@
-import 'package:flutter_template/shared/contracts/i_logger.dart';
+import 'package:app/shared/contracts/i_logger.dart';
 import 'package:logger/logger.dart' as pkg;
 
 class LoggerService implements ILogger {
